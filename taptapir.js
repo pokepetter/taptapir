@@ -1083,35 +1083,29 @@ function Canvas(options) {
     return e
 }
 
-function Scene(input) {
-    settings = {parent:scene, visible_self:false, on_enter:null, on_exit:null, enabled:false, texture:null, color:color.black}
-    if (input) {
-        for (const [key, value] of Object.entries(input)) {
-            settings[key] = value
+class Scene extends Entity {
+    constructor(settings) {
+        let defaults = {parent:scene, visible_self:true, on_enter:null, on_exit:null, enabled:false, texture:null, color:color.black}
+        settings = {...defaults, ...settings}
+        super(settings)
+        if (settings.texture || settings.color) {
+            this.bg = new Entity({parent:this, scale_x:asp_x*camera.fov, scale_y:1/asp_y*camera.fov})
+            if (settings.texture) {
+                this.bg.texture = settings.texture
+                print('set texture:', settings.texture, this.bg.texture)
+            }
+            if (settings.color) {
+                this.bg.color = settings.color
+            }
+        }
+        scene_handler.states.push(this)
+
+        if (AUTOPARENT_TO_SCENE) {
+            LAST_SCENE = this
         }
     }
-    _bg_color = settings.color
-
-
-    _entity = new Entity(settings)
-
-    if (settings.texture || _bg_color) {
-        _entity.bg = new Entity({parent:_entity, scale_x:asp_x*camera.fov, scale_y:1/asp_y*camera.fov})
-        if (settings.texture) {
-            _entity.bg.texture = settings.texture
-        }
-        if (_bg_color) {
-            _entity.bg.color = _bg_color
-        }
-    }
-    scene_handler.states.push(_entity)
-
-    if (AUTOPARENT_TO_SCENE) {
-        LAST_SCENE = _entity
-        // print('set LASTSCENE to:', _entity?.name ?? _entity)
-    }
-    return _entity
 }
+
 class StateHandler {
     constructor (options) {
         let settings = {states:[], fade:false, fade_in_duration:.5, fade_out_duration:1}
