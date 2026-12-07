@@ -38,6 +38,8 @@ function compile(script) {
     script = lines_without_comments.join('\n')
 
 
+    script = script.replaceAll('def __init__(self)', 'constructor()')
+    script = script.replaceAll('def __init__(self,', 'constructor(')
     // script = script.replaceAll(',\n', ',')
     // script = script.replaceAll('(\n', '(')
     // script = script.replaceAll('{\n', '{')
@@ -56,7 +58,6 @@ function compile(script) {
     script = script.replaceAll('+self.', '+this.')
     script = script.replaceAll('-self.', '-this.')
 
-    script = script.replaceAll('def __init__(self, ', 'constructor(')
 
     var all_lines = script.split('\n')
     var lines = []
