@@ -57,6 +57,7 @@ function compile(script) {
     script = script.replaceAll('{self.', '{this.')
     script = script.replaceAll('+self.', '+this.')
     script = script.replaceAll('-self.', '-this.')
+    script = script.replaceAll('**kwargs', '...kwargs')
 
 
     var all_lines = script.split('\n')
@@ -672,17 +673,17 @@ Array.prototype.extend = function (items) {
     this.push(...items)
 }
 
-Array.prototype.skip = function (n) {
-    return this.splice(n)
+Array.prototype.skip = function (n, mutate=false) {
+    return mutate ? this.splice(n) : this.slice(n)
 }
-Array.prototype.take = function (n) {
-    return this.splice(0, n)
+Array.prototype.take = function (n, mutate=false) {
+    return mutate ? this.splice(0, n) : this.slice(0, n)
 }
-Array.prototype.take_last = function (n) {
-    return this.splice(-n)
+Array.prototype.take_last = function (n, mutate=false) {
+    return mutate ? this.splice(-n) : this.slice(-n)
 }
-Array.prototype.remove_last = function (n) {
-    return this.splice(0, -n)
+Array.prototype.remove_last = function (n, mutate=false) {
+    return mutate ? this.splice(0, -n) : this.slice(0, -n)
 }
 
 Object.prototype.keys = function() {
